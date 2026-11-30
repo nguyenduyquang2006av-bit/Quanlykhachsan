@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý khách sạn</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- THANH ĐIỀU HƯỚNG -->
+    <header>
+        <div class="logo">HOTEL</div>
+
+        <nav>
+            <a href="#" class="active" onclick="showPage('booking', event)">Đặt phòng</a>
+            <a href="#" onclick="showPage('checkout', event)">Trả phòng</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- GIAO DIỆN ĐẶT PHÒNG -->
+        <section id="booking" class="page active-page">
+
+            <h1>Đặt phòng</h1>
+
+            <div class="booking-layout">
+
+                <div class="form-box">
+                    <h2>Thông tin đặt phòng</h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Khách hàng</label>
+                            <input type="text" id="customer"
+                                   placeholder="Nhập tên khách hàng">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phòng</label>
+                            <select id="room">
+                                <option value="">-- Chọn phòng --</option>
+                                <option value="P001">P001 - Phòng đơn</option>
+                                <option value="P002">P002 - Phòng đôi</option>
+                                <option value="P003">P003 - Phòng VIP</option>
+                                <option value="P004">P004 - Phòng gia đình</option>
+                                <option value="P005">P005 - Phòng view biển</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Ngày nhận phòng</label>
+                            <input type="date" id="checkin">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Ngày trả phòng</label>
+                            <input type="date" id="checkout">
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="summary-box">
+                    <h2>Tóm tắt đặt phòng</h2>
+
+                    <div class="summary-item">
+                        <span>Khách hàng</span>
+                        <strong id="sumCustomer">---</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Phòng</span>
+                        <strong id="sumRoom">---</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Thời gian</span>
+                        <strong id="sumDays">0 đêm</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Tạm tính</span>
+                        <strong id="sumPrice">0 VNĐ</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="button-group">
+                <button class="btn-cancel" onclick="resetBooking()">
+                    Hủy
+                </button>
+
+                <button class="btn-primary" onclick="saveBooking()">
+                    Lưu đặt phòng
+                </button>
+            </div>
+
+        </section>
+
+
+        <!-- GIAO DIỆN TRẢ PHÒNG -->
+        <section id="checkoutPage" class="page">
+
+            <h1>Trả phòng</h1>
+
+            <div class="search-area">
+                <div class="form-group">
+                    <label>Chọn phòng / lượt lưu trú</label>
+                    <input type="text" id="searchRoom"
+                           placeholder="Nhập mã phòng, ví dụ P001">
+                </div>
+
+                <button class="btn-primary" onclick="searchBooking()">
+                    Tìm kiếm
+                </button>
+            </div>
+
+            <div class="checkout-layout">
+
+                <div class="form-box">
+                    <h2>Thông tin lưu trú</h2>
+
+                    <div class="summary-item">
+                        <span>Khách hàng</span>
+                        <strong id="outCustomer">---</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Phòng</span>
+                        <strong id="outRoom">---</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Ngày nhận / trả</span>
+                        <strong id="outDate">---</strong>
+                    </div>
+                </div>
+
+                <div class="summary-box">
+                    <h2>Tóm tắt thanh toán</h2>
+
+                    <div class="summary-item">
+                        <span>Tiền phòng</span>
+                        <strong id="outRoomPrice">0 VNĐ</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Dịch vụ</span>
+                        <strong id="outService">0 VNĐ</strong>
+                    </div>
+
+                    <div class="summary-item total">
+                        <span>Tổng thanh toán</span>
+                        <strong id="outTotal">0 VNĐ</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-group service-input">
+                <label>Chi phí dịch vụ phát sinh (VNĐ)</label>
+                <input type="number" id="serviceFee"
+                       value="0" min="0"
+                       oninput="updateCheckoutTotal()">
+            </div>
+
+            <div class="button-group">
+                <button class="btn-cancel"
+                        onclick="showPage('booking')">
+                    Quay lại
+                </button>
+
+                <button class="btn-primary"
+                        onclick="confirmCheckout()">
+                    Xác nhận trả phòng
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
