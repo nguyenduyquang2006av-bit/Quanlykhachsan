@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOTEL - Quản lý khách sạn</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#222;font-size:13px}
+header{min-height:52px;background:#fff;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;padding:8px 4%;gap:15px}
+.logo{font-weight:bold;font-size:14px;white-space:nowrap}
+nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+nav a{color:#555;text-decoration:none;font-size:12px;cursor:pointer;padding:10px 0}
+nav a:hover,nav a.active{color:#111;border-bottom:2px solid #333}
+#userInfo{font-size:11px;color:#666;white-space:nowrap}
+.container{width:92%;max-width:1150px;margin:30px auto}
+.panel{background:#fff;border:1px solid #ddd;padding:22px;margin-bottom:18px}
+h2{font-size:18px;margin:0 0 20px}
+h3{font-size:14px;margin:0 0 12px}
+label{display:block;font-size:12px;margin:0 0 7px}
+input,select{height:35px;border:1px solid #ccc;padding:7px;width:100%;background:#fff;font:inherit}
+button{border:1px solid #ccc;background:#e5e5e5;padding:9px 16px;font-size:11px;cursor:pointer;color:#222}
+.primary{background:#333;color:#fff;border-color:#333}
+.danger{color:#a22}
+.form-group{margin-bottom:13px}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:15px}
+.hidden{display:none!important}
+.auth-wrap{max-width:420px;margin:55px auto}
+.message{margin-top:12px;font-size:12px;min-height:16px}
+.error{color:#b00020}.success{color:#24733b}.muted{color:#777;font-size:11px}
+.toolbar{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;border:1px solid #ccc;background:#fff}
+thead{background:#f1f1f1}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #ddd;font-size:11px;white-space:nowrap}
+.row-actions{display:flex;gap:8px}
+.row-actions button{border:0;background:none;padding:2px;color:#555}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.card{background:#fff;border:1px solid #ddd;padding:17px;min-height:90px}
+.card p{font-size:12px;margin:0 0 12px;color:#555}
+.card strong{font-size:21px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.quick{background:#fff;border:1px solid #ddd;padding:14px}
+.quick span{display:block;color:#666;font-size:11px;margin-bottom:8px}
+.quick strong{font-size:18px}
+.filter{display:grid;grid-template-columns:1fr 1fr auto auto;gap:12px;align-items:end;background:#fff;border:1px solid #ddd;padding:15px}
+.chart-box{background:#fff;border:1px solid #ddd;padding:18px;margin-top:16px}
+.chart{height:220px;display:flex;align-items:end;gap:8px;padding:18px 8px 0;border-bottom:1px solid #ccc;overflow-x:auto}
+.chart-col{flex:1;min-width:28px;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:5px}
+.chart-bar{width:70%;min-height:2px;background:#bdbdbd}
+.chart-label{font-size:10px;color:#666}
+.legend{font-size:11px;color:#666;margin-top:10px}
+.status{padding:4px 7px;background:#eee;border-radius:2px}
+.status.locked{background:#f4e4e4;color:#922}
+.status.active{background:#e7f1e8;color:#286238}
+.modal{display:none;position:fixed;inset:0;background:#0005;align-items:center;justify-content:center;padding:15px;z-index:5}
+.modal-content{background:#fff;width:440px;max-width:100%;padding:22px;border:1px solid #ccc;max-height:90vh;overflow:auto}
+.notice{padding:10px;background:#f7f7f7;border:1px solid #ddd;font-size:11px;margin:12px 0}
+.empty{text-align:center;color:#888;padding:22px}
+@media(max-width:760px){
+ header{align-items:flex-start;flex-direction:column}
+ nav{gap:12px}
+ .container{width:96%;margin:18px auto}
+ .filter{grid-template-columns:1fr}
+ .cards{grid-template-columns:1fr}
+ .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .toolbar{align-items:stretch;flex-direction:column}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">HOTEL - QUẢN LÝ KHÁCH SẠN</div>
+ <nav id="mainNav" class="hidden">
+  <a href="#" data-page="home" onclick="showPage('home');return false">Trang chủ</a>
+  <a href="#" data-page="accounts" onclick="showPage('accounts');return false">Tài khoản</a>
+  <a href="#" data-page="statistics" onclick="showPage('statistics');return false">Thống kê</a>
+  <a href="#" onclick="logout();return false">Đăng xuất</a>
+ </nav>
+ <div id="userInfo"></div>
+</header>
+<main>
+<section id="authPage" class="auth-wrap panel">
+ <div id="loginBox">
+  <h2>Đăng nhập</h2>
+  <form id="loginForm">
+   <div class="form-group">
+    <label for="loginUsername">Tên đăng nhập</label>
+    <input id="loginUsername" autocomplete="username" required maxlength="60" title="Tên đăng nhập tối đa 60 ký tự">
+   </div>
+   <div class="form-group">
+    <label for="loginPassword">Mật khẩu</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" required maxlength="100" title="Mật khẩu tối đa 100 ký tự">
+   </div>
+   <button class="primary" type="submit" style="width:100%">Đăng nhập</button>
+   <p id="loginMessage" class="message" aria-live="polite"></p>
+  </form>
+  <p class="muted" style="text-align:right">
+   <a href="#" onclick="openForgotPassword();return false">Quên mật khẩu?</a>
+  </p>
+  <p class="muted">Chưa có tài khoản?
+   <a href="#" onclick="toggleAuth('register');return false">Đăng ký</a>
+  </p>
+ </div>
+ <div id="registerBox" class="hidden">
+  <h2>Đăng ký tài khoản</h2>
+  <form id="registerForm">
+   <div class="form-group"><label for="regName">Họ tên</label><input id="regName" required maxlength="100"></div>
+   <div class="form-group"><label for="regUsername">Tên đăng nhập</label><input id="regUsername" required minlength="3" maxlength="30"></div>
+   <div class="form-group"><label for="regPassword">Mật khẩu (ít nhất 6 ký tự)</label><input id="regPassword" type="password" required minlength="6" maxlength="100"></div>
+   <div class="form-group"><label for="regConfirm">Nhập lại mật khẩu</label><input id="regConfirm" type="password" required minlength="6" maxlength="100"></div>
+   <div class="actions">
+    <button type="button" onclick="toggleAuth('login')">Hủy</button>
+    <button class="primary" type="submit">Tạo tài khoản</button>
+   </div>
+   <p id="registerMessage" class="message" aria-live="polite"></p>
+  </form>
+  <p class="muted">Đã có tài khoản? <a href="#" onclick="toggleAuth('login');return false">Đăng nhập</a></p>
+ </div>
+ <div class="notice">Bản chạy thử HTML sử dụng localStorage trên trình duyệt. Không dùng lưu mật khẩu thật trong môi trường triển khai thực tế.</div>
+</section>
+
+<section id="homePage" class="container hidden">
+ <h2>Trang chủ - Tổng quan phòng</h2>
+ <div class="cards">
+  <div class="card"><p>Tổng số phòng</p><strong id="homeTotal">0</strong></div>
+  <div class="card"><p>Phòng trống</p><strong id="homeVacant">0</strong></div>
+  <div class="card"><p>Đã đặt</p><strong id="homeBooked">0</strong></div>
+ </div>
+ <div class="cards">
+  <div class="card"><p>Đang sử dụng</p><strong id="homeOccupied">0</strong></div>
+  <div class="card"><p>Lượt đặt phòng</p><strong id="homeBookings">0</strong></div>
+  <div class="card"><p>Ghi chú</p><strong style="font-size:13px">Số liệu theo dữ liệu đã lưu</strong></div>
+ </div>
+ <div class="panel"><h3>Dữ liệu phòng</h3><p class="muted">Số liệu tổng quan được tính từ danh sách phòng. Khi nhận phòng/trả phòng, cập nhật trạng thái phòng trong dữ liệu hệ thống để số liệu thay đổi tương ứng.</p></div>
+</section>
+
+<section id="accountsPage" class="container hidden">
+ <div class="panel">
+  <div class="toolbar">
+   <div><h2>Tài khoản</h2><span class="muted">Quản lý tài khoản đăng nhập</span></div>
+   <button class="primary" onclick="openAccountModal()">+ Tạo tài khoản</button>
+  </div>
+  <input id="accountSearch" placeholder="Tìm theo tên đăng nhập hoặc họ tên..." oninput="renderAccounts()">
+  <div class="table-wrap" style="margin-top:15px">
+   <table>
+    <thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+    <tbody id="accountRows"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section id="statisticsPage" class="container hidden">
+ <h2>Thống kê</h2>
+ <form id="statsForm" class="filter">
+  <div><label for="fromDate">Từ ngày</label><input type="date" id="fromDate" required></div>
+  <div><label for="toDate">Đến ngày</label><input type="date" id="toDate" required></div>
+  <button class="primary" type="submit">Lọc dữ liệu</button>
+  <button type="button" onclick="exportReport()">Xuất báo cáo</button>
+ </form>
+ <p id="statsMessage" class="message" aria-live="polite"></p>
+ <section class="cards">
+  <div class="card"><p>Doanh thu</p><strong id="revenueValue">0 ₫</strong></div>
+  <div class="card"><p>Lượt lưu trú</p><strong id="stayValue">0</strong></div>
+  <div class="card"><p>Công suất phòng</p><strong id="occupancyValue">0%</strong></div>
+ </section>
+ <section class="chart-box">
+  <h3>Biểu đồ doanh thu theo ngày</h3>
+  <div id="revenueChart" class="chart"><div class="empty">Chưa có dữ liệu</div></div>
+  <div class="legend">Chỉ tính hóa đơn có trạng thái “Đã thanh toán” và ngày thanh toán nằm trong khoảng lọc.</div>
+ </section>
+ <section class="chart-box">
+  <h3>Tình trạng phòng</h3>
+  <div class="quick-grid">
+   <div class="quick"><span>Tổng số phòng</span><strong id="statTotalRooms">0</strong></div>
+   <div class="quick"><span>Phòng đang sử dụng</span><strong id="statOccupied">0</strong></div>
+   <div class="quick"><span>Phòng trống</span><strong id="statVacant">0</strong></div>
+   <div class="quick"><span>Lượt đặt phòng</span><strong id="statBookings">0</strong></div>
+  </div>
+ </section>
+</section>
+</main>
+
+<div class="modal" id="accountModal">
+ <div class="modal-content">
+  <h3 id="accountModalTitle">Tạo tài khoản</h3>
+  <form id="accountForm">
+   <div class="form-group"><label for="accName">Họ tên</label><input id="accName" required maxlength="100"></div>
+   <div class="form-group"><label for="accUsername">Tên đăng nhập</label><input id="accUsername" required minlength="3" maxlength="30"></div>
+   <div class="form-group"><label for="accPassword">Mật khẩu (để trống nếu không đổi khi sửa)</label><input id="accPassword" type="password" minlength="6" maxlength="100"></div>
+   <div class="form-group">
+    <label for="accRole">Vai trò</label>
+    <select id="accRole" required>
+     <option value="Admin">Admin</option>
+     <option value="Nhân viên lễ tân">Nhân viên lễ tân</option>
+     <option value="Quản lý khách sạn">Quản lý khách sạn</option>
+     <option value="Nhân viên nghiệp vụ">Nhân viên nghiệp vụ</option>
+    </select>
+   </div>
+   <div class="form-group">
+    <label for="accStatus">Trạng thái</label>
+    <select id="accStatus"><option value="active">Hoạt động</option><option value="locked">Đã khóa</option></select>
+   </div>
+   <div class="actions">
+    <button type="button" onclick="closeAccountModal()">Hủy</button>
+    <button class="primary" type="submit">Lưu tài khoản</button>
+   </div>
+   <p id="accountFormMessage" class="message"></p>
+  </form>
+ </div>
+</div>
+
+<div class="modal" id="forgotPasswordModal" role="dialog" aria-modal="true" aria-labelledby="forgotPasswordTitle">
+ <div class="modal-content">
+  <h3 id="forgotPasswordTitle">Hướng dẫn lấy lại mật khẩu</h3>
+  <p>Vui lòng liên hệ Admin hoặc người quản trị hệ thống để được hỗ trợ cấp lại mật khẩu.</p>
+  <div class="actions"><button type="button" onclick="closeForgotPassword()">Đóng</button></div>
+ </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const KEYS = {
+  accounts: "hotel_accounts",
+  rooms: "hotel_rooms",
+  bookings: "hotel_bookings",
+  stays: "hotel_stays",
+  invoices: "hotel_invoices",
+  session: "hotel_session",
+  sessionSync: "hotel_session_sync"
+};
+
+const DEFAULT_ACCOUNTS = [
+  {
+    id: "ACC001",
+    fullName: "Quản trị viên",
+    username: "admin",
+    password: "Admin@123",
+    role: "Admin",
+    status: "active"
+  },
+  {
+    id: "ACC002",
+    fullName: "Quản lý khách sạn",
+    username: "quanly01",
+    password: "Quanly@123",
+    role: "Quản lý khách sạn",
+    status: "active"
+  },
+  {
+    id: "ACC003",
+    fullName: "Nhân viên lễ tân",
+    username: "letan01",
+    password: "Letan@123",
+    role: "Nhân viên lễ tân",
+    status: "active"
+  },
+  {
+    id: "ACC004",
+    fullName: "Nhân viên nghiệp vụ",
+    username: "nvnv01",
+    password: "Nvnv@123",
+    role: "Nhân viên nghiệp vụ",
+    status: "active"
+  },
+  {
+    id: "ACC005",
+    fullName: "Tài khoản nhân viên đã khóa",
+    username: "nvkhoa",
+    password: "Khoa@123",
+    role: "Nhân viên nghiệp vụ",
+    status: "locked"
+  }
+];
+
+function read(key, fallback = []) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function write(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function money(value) {
+  const number = Number(value);
+  return new Intl.NumberFormat("vi-VN")
+    .format(Number.isFinite(number) ? number : 0) + " ₫";
+}
+
+function todayISO() {
+  const date = new Date();
+
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function dateOnly(value) {
+  if (!value) return "";
+
+  const text = String(value).trim();
+
+  // Dạng chuẩn của input date: YYYY-MM-DD hoặc YYYY-MM-DDTHH:mm:ss.
+  const isoMatch = text.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (isoMatch) return isoMatch[1];
+
+  // Hỗ trợ dữ liệu ngày theo định dạng Việt Nam: DD/MM/YYYY.
+  const vnMatch = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  if (vnMatch) {
+    return `${vnMatch[3]}-${String(vnMatch[2]).padStart(2, "0")}-${String(vnMatch[1]).padStart(2, "0")}`;
+  }
+
+  return "";
+}
+
+function normalizeText(value) {
+  return String(value ?? "").trim().toLocaleLowerCase("vi-VN");
+}
+
+function roomStatusIs(room, ...values) {
+  const status = normalizeText(room.status || room.trangThai);
+  return values.some(value => status === normalizeText(value));
+}
+
+// Khởi tạo dữ liệu mẫu
+function seedData() {
+  let savedAccounts = read(KEYS.accounts, null);
+
+  if (!Array.isArray(savedAccounts) ||
+      localStorage.getItem(KEYS.accounts) === null) {
+    savedAccounts = [];
+  }
+
+  // Cập nhật dữ liệu tài khoản mẫu cũ theo testcase.
+  const oldAdmin = savedAccounts.find(account =>
+    String(account.username || "").trim().toLowerCase() === "admin" &&
+    account.password === "Admin123"
+  );
+
+  if (oldAdmin) {
+    oldAdmin.password = "Admin@123";
+  }
+
+  // Đồng bộ tên vai trò Quản lý theo đúng Excel.
+  savedAccounts.forEach(account => {
+    if (normalizeText(account.role) === "quản lý") {
+      account.role = "Quản lý khách sạn";
+    }
+  });
+
+  // Bổ sung tài khoản mẫu
+  for (const demo of DEFAULT_ACCOUNTS) {
+    if (!savedAccounts.some(account =>
+      String(account.username || "").toLowerCase() ===
+      demo.username.toLowerCase()
+    )) {
+      savedAccounts.push({ ...demo });
+    }
+  }
+
+  write(KEYS.accounts, savedAccounts);
+
+  for (const key of [
+    KEYS.rooms,
+    KEYS.bookings,
+    KEYS.stays,
+    KEYS.invoices
+  ]) {
+    if (localStorage.getItem(key) === null) {
+      write(key, []);
+    }
+  }
+}
+
+seedData();
+
+let accounts = read(KEYS.accounts);
+let editingAccountId = null;
+let currentUser = null;
+let lastStats = null;
+
+// Chuyển đổi giao diện đăng nhập và đăng ký
+function toggleAuth(which) {
+  $("loginBox").classList.toggle("hidden", which !== "login");
+  $("registerBox").classList.toggle("hidden", which !== "register");
+
+  $("loginMessage").textContent = "";
+  $("registerMessage").textContent = "";
+}
+
+// ========================
+// QUÊN MẬT KHẨU
+// ========================
+
+function openForgotPassword() {
+  $("forgotPasswordModal").style.display = "flex";
+}
+
+function closeForgotPassword() {
+  $("forgotPasswordModal").style.display = "none";
+  toggleAuth("login");
+}
+
+// ========================
+// ĐĂNG NHẬP
+// ========================
+
+$("loginForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const username = $("loginUsername").value.trim();
+  const password = $("loginPassword").value;
+  const message = $("loginMessage");
+
+  message.className = "message error";
+
+  if (!username || !password) {
+    message.textContent = !username && !password
+      ? "Vui lòng nhập tên đăng nhập và mật khẩu."
+      : (!username
+          ? "Vui lòng nhập tên đăng nhập."
+          : "Vui lòng nhập mật khẩu.");
+
+    return;
+  }
+
+  const found = read(KEYS.accounts).find(account =>
+    String(account.username || "")
+      .trim()
+      .toLowerCase() === username.toLowerCase()
+  );
+
+  if (!found || found.password !== password) {
+    message.textContent =
+      "Tên đăng nhập hoặc mật khẩu không đúng.";
+    return;
+  }
+
+  if (normalizeText(found.status) === "locked" ||
+      normalizeText(found.status) === "đã khóa" ||
+      normalizeText(found.status) === "vô hiệu hóa") {
+    message.textContent =
+      "Tài khoản đang bị khóa, vui lòng liên hệ Admin.";
+    return;
+  }
+
+  currentUser = {
+    id: found.id,
+    username: found.username,
+    fullName: found.fullName,
+    role: found.role
+  };
+
+  sessionStorage.setItem(
+    KEYS.session,
+    JSON.stringify(currentUser)
+  );
+
+  localStorage.setItem(
+    KEYS.sessionSync,
+    currentUser.id + ":" + Date.now()
+  );
+
+  $("loginForm").reset();
+
+  enterApp();
+});
+
+// ========================
+// ĐĂNG KÝ
+// ========================
+
+$("registerForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const fullName = $("regName").value.trim().replace(/\s+/g, " ");
+  const username = $("regUsername").value.trim();
+  const password = $("regPassword").value;
+  const confirmPassword = $("regConfirm").value;
+  const message = $("registerMessage");
+
+  message.className = "message error";
+
+  if (!fullName || !username || !password || !confirmPassword) {
+    message.textContent =
+      "Vui lòng nhập đầy đủ các thông tin bắt buộc.";
+    return;
+  }
+
+  if (fullName.length > 100) {
+    message.textContent = "Họ tên không được vượt quá 100 ký tự.";
+    return;
+  }
+
+  if (username.length < 3 || username.length > 30) {
+    message.textContent =
+      "Tên đăng nhập phải có từ 3 đến 30 ký tự.";
+    return;
+  }
+
+  if (/\s/.test(username)) {
+    message.textContent =
+      "Tên đăng nhập không được chứa khoảng trắng.";
+    return;
+  }
+
+  if (password.length < 6 || password.length > 100) {
+    message.textContent =
+      "Mật khẩu phải có từ 6 đến 100 ký tự.";
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    message.textContent =
+      "Mật khẩu nhập lại không khớp.";
+    return;
+  }
+
+  accounts = read(KEYS.accounts);
+
+  if (accounts.some(account =>
+    String(account.username || "")
+      .trim()
+      .toLowerCase() === username.toLowerCase()
+  )) {
+    message.textContent = "Tên đăng nhập đã tồn tại.";
+    return;
+  }
+
+  accounts.push({
+    id: "ACC" + Date.now() +
+      Math.random().toString(36).slice(2, 6),
+    fullName,
+    username,
+    password,
+    role: "Nhân viên lễ tân",
+    status: "active"
+  });
+
+  write(KEYS.accounts, accounts);
+
+  message.className = "message success";
+  message.textContent =
+    "Đăng ký thành công. Bạn có thể đăng nhập.";
+
+  $("registerForm").reset();
+});
+
+// ========================
+// VÀO HỆ THỐNG
+// ========================
+
+function enterApp() {
+  $("authPage").classList.add("hidden");
+  $("mainNav").classList.remove("hidden");
+
+  $("userInfo").textContent =
+    `${currentUser.fullName} (${currentUser.role})`;
+
+  const accountLink = document.querySelector(
+    '#mainNav a[data-page="accounts"]'
+  );
+
+  if (accountLink) {
+    accountLink.classList.toggle(
+      "hidden",
+      currentUser.role !== "Admin"
+    );
+  }
+
+  showPage("home");
+}
+
+// ========================
+// ĐĂNG XUẤT
+// ========================
+
+function logout() {
+  localStorage.removeItem(KEYS.sessionSync);
+  forceLogoutLocalTab();
+}
+
+function forceLogoutLocalTab() {
+  sessionStorage.removeItem(KEYS.session);
+  currentUser = null;
+
+  $("authPage").classList.remove("hidden");
+  $("mainNav").classList.add("hidden");
+  $("userInfo").textContent = "";
+
+  $("loginForm").reset();
+  toggleAuth("login");
+
+  document.querySelectorAll("main > section").forEach(section => {
+    if (section.id !== "authPage") {
+      section.classList.add("hidden");
+    }
+  });
+}
+// ========================
+// CHUYỂN TRANG
+// ========================
+
+function showPage(page) {
+  if (!currentUser) {
+    logout();
+    return;
+  }
+
+  if (page === "accounts" &&
+      currentUser.role !== "Admin") {
+    alert("Bạn không có quyền quản lý tài khoản.");
+    showPage("home");
+    return;
+  }
+
+  ["home", "accounts", "statistics"].forEach(name => {
+    $(name + "Page").classList.toggle(
+      "hidden",
+      name !== page
+    );
+  });
+
+  document.querySelectorAll(
+    "#mainNav a[data-page]"
+  ).forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.dataset.page === page
+    );
+  });
+
+  if (page === "home") renderHome();
+  if (page === "accounts") renderAccounts();
+  if (page === "statistics") initStatistics();
+}
+
+// ========================
+// TRANG CHỦ
+// ========================
+
+function renderHome() {
+  const rooms = read(KEYS.rooms);
+  const bookings = read(KEYS.bookings);
+
+  $("homeTotal").textContent = rooms.length;
+
+  $("homeVacant").textContent = rooms.filter(room =>
+    roomStatusIs(room, "Trống", "Phòng trống", "vacant", "available")
+  ).length;
+
+  $("homeBooked").textContent = rooms.filter(room =>
+    roomStatusIs(room, "Đã đặt", "Đã đặt phòng", "booked", "reserved")
+  ).length;
+
+  $("homeOccupied").textContent = rooms.filter(room =>
+    roomStatusIs(room, "Đang sử dụng", "Đang có khách", "occupied", "in use")
+  ).length;
+
+  $("homeBookings").textContent = bookings.length;
+}
+
+// ========================
+// MỞ FORM TÀI KHOẢN
+// ========================
+
+function openAccountModal(id = null) {
+  if (currentUser?.role !== "Admin") {
+    alert("Bạn không có quyền.");
+    return;
+  }
+
+  editingAccountId = id;
+  accounts = read(KEYS.accounts);
+
+  $("accountForm").reset();
+  $("accountFormMessage").textContent = "";
+
+  $("accountModalTitle").textContent =
+    id ? "Sửa tài khoản" : "Tạo tài khoản";
+
+  if (id) {
+    const account = accounts.find(item => item.id === id);
+
+    if (!account) return;
+
+    $("accName").value = account.fullName;
+    $("accUsername").value = account.username;
+    $("accRole").value = account.role;
+    $("accStatus").value = account.status;
+  }
+
+  $("accUsername").disabled = !!id;
+
+  $("accountModal").style.display = "flex";
+}
+
+function closeAccountModal() {
+  $("accountModal").style.display = "none";
+  editingAccountId = null;
+}
+
+// ========================
+// THÊM VÀ SỬA TÀI KHOẢN
+// ========================
+
+$("accountForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  accounts = read(KEYS.accounts);
+
+  const fullName = $("accName").value.trim();
+  const username = $("accUsername").value.trim();
+  const password = $("accPassword").value;
+  const role = $("accRole").value;
+  const status = $("accStatus").value;
+
+  const message = $("accountFormMessage");
+
+  message.className = "message error";
+
+  if (!fullName || !username) {
+    message.textContent =
+      "Vui lòng nhập đầy đủ họ tên và tên đăng nhập.";
+    return;
+  }
+
+  if (username.length < 3 ||
+      username.length > 30 ||
+      /\s/.test(username)) {
+    message.textContent =
+      "Tên đăng nhập phải từ 3 đến 30 ký tự và không chứa khoảng trắng.";
+    return;
+  }
+
+  if (password &&
+      (password.length < 6 || password.length > 100)) {
+    message.textContent =
+      "Mật khẩu phải có từ 6 đến 100 ký tự.";
+    return;
+  }
+
+  if (!editingAccountId && !password) {
+    message.textContent =
+      "Vui lòng nhập mật khẩu có ít nhất 6 ký tự.";
+    return;
+  }
+
+  if (!editingAccountId &&
+      accounts.some(account =>
+        String(account.username || "")
+          .toLowerCase() === username.toLowerCase()
+      )) {
+    message.textContent =
+      "Tên đăng nhập đã tồn tại.";
+    return;
+  }
+
+  if (editingAccountId) {
+    const account = accounts.find(
+      item => item.id === editingAccountId
+    );
+
+    if (!account) return;
+
+    if (account.id === currentUser.id &&
+        (status !== "active" || role !== "Admin")) {
+      message.textContent =
+        "Không thể tự khóa hoặc tự hạ quyền tài khoản Admin đang đăng nhập.";
+      return;
+    }
+
+    const activeAdminCount = accounts.filter(item =>
+      item.role === "Admin" && item.status === "active"
+    ).length;
+
+    if (account.role === "Admin" &&
+        account.status === "active" &&
+        activeAdminCount <= 1 &&
+        (status !== "active" || role !== "Admin")) {
+      message.textContent =
+        "Không thể khóa hoặc hạ quyền Admin hoạt động cuối cùng.";
+      return;
+    }
+
+    account.fullName = fullName;
+    account.role = role;
+    account.status = status;
+
+    if (password) {
+      account.password = password;
+    }
+  } else {
+    accounts.push({
+      id: "ACC" + Date.now() +
+        Math.random().toString(36).slice(2, 6),
+      fullName,
+      username,
+      password,
+      role,
+      status
+    });
+  }
+
+  write(KEYS.accounts, accounts);
+
+  closeAccountModal();
+  renderAccounts();
+});
+
+// ========================
+// HIỂN THỊ DANH SÁCH TÀI KHOẢN
+// ========================
+
+function renderAccounts() {
+  accounts = read(KEYS.accounts);
+
+  const keyword = (
+    $("accountSearch").value || ""
+  ).trim().toLowerCase();
+
+  const rows = accounts.filter(account =>
+    `${account.username} ${account.fullName}`
+      .toLowerCase()
+      .includes(keyword)
+  );
+
+  $("accountRows").innerHTML = rows.length
+    ? rows.map(account => `
+      <tr>
+        <td>${escapeHTML(account.fullName)}</td>
+        <td>${escapeHTML(account.username)}</td>
+        <td>${escapeHTML(account.role)}</td>
+        <td>
+          <span class="status ${
+            account.status === "locked"
+              ? "locked"
+              : "active"
+          }">
+            ${
+              account.status === "locked"
+                ? "Đã khóa"
+                : "Hoạt động"
+            }
+          </span>
+        </td>
+        <td>
+          <div class="row-actions">
+            <button onclick="openAccountModal('${escapeHTML(account.id)}')">
+              Sửa
+            </button>
+
+            <button onclick="toggleAccount('${escapeHTML(account.id)}')">
+              ${
+                account.status === "locked"
+                  ? "Mở khóa"
+                  : "Khóa"
+              }
+            </button>
+
+            <button class="danger"
+              onclick="deleteAccount('${escapeHTML(account.id)}')">
+              Xóa
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join("")
+    : `
+      <tr>
+        <td colspan="5" class="empty">
+          Không tìm thấy tài khoản
+        </td>
+      </tr>
+    `;
+}
+
+// ========================
+// KHÓA VÀ MỞ KHÓA TÀI KHOẢN
+// ========================
+
+function toggleAccount(id) {
+  if (currentUser?.role !== "Admin") {
+    alert("Bạn không có quyền.");
+    return;
+  }
+
+  accounts = read(KEYS.accounts);
+
+  const account = accounts.find(
+    item => item.id === id
+  );
+
+  if (!account) return;
+
+  if (account.id === currentUser.id) {
+    alert("Không thể tự khóa tài khoản đang đăng nhập.");
+    return;
+  }
+
+  if (
+    account.role === "Admin" &&
+    account.status === "active" &&
+    accounts.filter(item =>
+      item.role === "Admin" && item.status === "active"
+    ).length <= 1
+  ) {
+    alert("Không thể khóa Admin hoạt động cuối cùng.");
+    return;
+  }
+
+  account.status =
+    account.status === "locked"
+      ? "active"
+      : "locked";
+
+  write(KEYS.accounts, accounts);
+
+  renderAccounts();
+}
+
+// ========================
+// XÓA TÀI KHOẢN
+// ========================
+
+function deleteAccount(id) {
+  if (currentUser?.role !== "Admin") {
+    alert("Bạn không có quyền.");
+    return;
+  }
+
+  accounts = read(KEYS.accounts);
+
+  const account = accounts.find(
+    item => item.id === id
+  );
+
+  if (!account) return;
+
+  if (account.id === currentUser.id) {
+    alert("Không thể xóa tài khoản đang đăng nhập.");
+    return;
+  }
+
+  if (
+    account.role === "Admin" &&
+    accounts.filter(item =>
+      item.role === "Admin" &&
+      item.status === "active"
+    ).length <= 1
+  ) {
+    alert("Không thể xóa Admin hoạt động cuối cùng.");
+    return;
+  }
+
+  if (!confirm(
+    `Bạn có chắc muốn xóa tài khoản ${account.username}?`
+  )) return;
+
+  write(
+    KEYS.accounts,
+    accounts.filter(item => item.id !== id)
+  );
+
+  renderAccounts();
+}
+// ========================
+// KHỞI TẠO THỐNG KÊ
+// ========================
+
+function initStatistics() {
+  if (!$("fromDate").value) {
+    $("fromDate").value = todayISO();
+  }
+
+  if (!$("toDate").value) {
+    $("toDate").value = todayISO();
+  }
+
+  calculateStatistics();
+}
+
+$("statsForm").addEventListener("submit", event => {
+  event.preventDefault();
+  calculateStatistics();
+});
+
+// ========================
+// TÍNH TOÁN THỐNG KÊ
+// ========================
+
+function calculateStatistics() {
+  const from = $("fromDate").value;
+  const to = $("toDate").value;
+  const message = $("statsMessage");
+
+  lastStats = null;
+  message.className = "message error";
+
+  if (!from || !to) {
+    message.textContent =
+      "Vui lòng chọn Từ ngày và Đến ngày.";
+    return;
+  }
+
+  if (from > to) {
+    message.textContent =
+      "Khoảng thời gian không hợp lệ: ngày bắt đầu không được lớn hơn ngày kết thúc.";
+    $("revenueValue").textContent = money(0);
+    $("stayValue").textContent = "0";
+    $("occupancyValue").textContent = "0%";
+    $("statTotalRooms").textContent = "0";
+    $("statOccupied").textContent = "0";
+    $("statVacant").textContent = "0";
+    $("statBookings").textContent = "0";
+    $("revenueChart").innerHTML = '<div class="empty">Vui lòng chọn khoảng thời gian hợp lệ.</div>';
+    return;
+  }
+
+  message.textContent = "";
+  message.className = "message";
+
+  // Lọc hóa đơn đã thanh toán
+  const invoices = read(KEYS.invoices).filter(invoice => {
+    const date = dateOnly(
+      invoice.paymentDate ||
+      invoice.paidAt ||
+      invoice.date
+    );
+
+    const paid = [
+      "đã thanh toán",
+      "paid",
+      "đã thu tiền"
+    ].includes(
+      normalizeText(
+        invoice.status ||
+        invoice.paymentStatus ||
+        invoice.trangThai
+      )
+    );
+
+    return paid && date >= from && date <= to;
+  });
+
+  // Tính doanh thu
+  const revenue = invoices.reduce((sum, invoice) => {
+    const amount = Number(
+      invoice.total ?? invoice.amount ?? 0
+    );
+
+    return sum +
+      (Number.isFinite(amount) ? amount : 0);
+  }, 0);
+
+  // Lọc lượt lưu trú
+  const stays = read(KEYS.stays).filter(stay => {
+    const date = dateOnly(
+      stay.checkInDate ||
+      stay.checkIn ||
+      stay.date
+    );
+
+    return date >= from && date <= to;
+  });
+
+  // Thống kê phòng
+  const rooms = read(KEYS.rooms);
+
+  const total = rooms.length;
+
+  const occupied = rooms.filter(room =>
+    roomStatusIs(
+      room,
+      "Đang sử dụng",
+      "Đang có khách",
+      "occupied",
+      "in use"
+    )
+  ).length;
+
+  const vacant = rooms.filter(room =>
+    roomStatusIs(
+      room,
+      "Trống",
+      "Phòng trống",
+      "vacant",
+      "available"
+    )
+  ).length;
+
+  // Thống kê đặt phòng
+  const bookings = read(KEYS.bookings).filter(booking => {
+    const date = dateOnly(
+      booking.bookingDate ||
+      booking.createdAt ||
+      booking.date
+    );
+
+    return date >= from && date <= to;
+  });
+
+  // Tính công suất phòng
+  const occupancy = total
+    ? Math.round(occupied / total * 100)
+    : 0;
+
+  $("revenueValue").textContent = money(revenue);
+  $("stayValue").textContent = stays.length;
+  $("occupancyValue").textContent = occupancy + "%";
+
+  $("statTotalRooms").textContent = total;
+  $("statOccupied").textContent = occupied;
+  $("statVacant").textContent = vacant;
+  $("statBookings").textContent = bookings.length;
+
+  renderRevenueChart(invoices);
+
+  lastStats = {
+    from,
+    to,
+    revenue,
+    stayCount: stays.length,
+    occupancy,
+    total,
+    occupied,
+    vacant,
+    bookingCount: bookings.length
+  };
+}
+
+// ========================
+// BIỂU ĐỒ DOANH THU
+// ========================
+
+function renderRevenueChart(invoices) {
+  const byDay = {};
+
+  invoices.forEach(invoice => {
+    const date = dateOnly(
+      invoice.paymentDate ||
+      invoice.paidAt ||
+      invoice.date
+    );
+
+    if (!date) return;
+
+    const amount = Number(
+      invoice.total ?? invoice.amount ?? 0
+    );
+
+    byDay[date] =
+      (byDay[date] || 0) +
+      (Number.isFinite(amount) ? amount : 0);
+  });
+
+  const days = Object.keys(byDay).sort();
+  const chart = $("revenueChart");
+
+  if (!days.length) {
+    chart.innerHTML = `
+      <div class="empty">
+        Không có dữ liệu doanh thu trong khoảng thời gian đã chọn.
+      </div>
+    `;
+    return;
+  }
+
+  const max = Math.max(
+    ...Object.values(byDay),
+    1
+  );
+
+  chart.innerHTML = days.map(date => `
+    <div class="chart-col"
+      title="${escapeHTML(date)}: ${escapeHTML(money(byDay[date]))}">
+
+      <div class="chart-bar"
+        style="height:${Math.max(3, byDay[date] / max * 160)}px">
+      </div>
+
+      <span class="chart-label">
+        ${date.slice(8, 10)}/${date.slice(5, 7)}
+      </span>
+    </div>
+  `).join("");
+}
+
+// ========================
+// XUẤT BÁO CÁO CSV
+// ========================
+
+function exportReport() {
+  if (!lastStats) {
+    calculateStatistics();
+
+    if (!lastStats) return;
+  }
+
+  const stats = lastStats;
+
+  const rows = [
+    ["Chỉ tiêu", "Giá trị"],
+    ["Từ ngày", stats.from],
+    ["Đến ngày", stats.to],
+    ["Doanh thu", stats.revenue],
+    ["Lượt lưu trú", stats.stayCount],
+    ["Công suất phòng", stats.occupancy + "%"],
+    ["Tổng số phòng", stats.total],
+    ["Phòng đang sử dụng", stats.occupied],
+    ["Phòng trống", stats.vacant],
+    ["Lượt đặt phòng", stats.bookingCount]
+  ];
+
+  const csv = "\uFEFF" + rows.map(row =>
+    row.map(value =>
+      `"${String(value).replace(/"/g, '""')}"`
+    ).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob(
+    [csv],
+    { type: "text/csv;charset=utf-8" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download =
+    `bao-cao-thong-ke-${stats.from}-${stats.to}.csv`;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+}
+// ========================
+// ĐÓNG MODAL
+// ========================
+
+window.addEventListener("click", event => {
+  if (event.target === $("accountModal")) {
+    closeAccountModal();
+  }
+
+  if (event.target === $("forgotPasswordModal")) {
+    closeForgotPassword();
+  }
+});
+
+// ========================
+// ĐỒNG BỘ ĐĂNG XUẤT
+// ========================
+
+function forceLogoutLocalTab() {
+  sessionStorage.removeItem(KEYS.session);
+
+  currentUser = null;
+  lastStats = null;
+
+  $("mainNav").classList.add("hidden");
+  $("authPage").classList.remove("hidden");
+  $("userInfo").textContent = "";
+
+  $("loginForm").reset();
+  $("registerForm").reset();
+
+  toggleAuth("login");
+}
+
+window.addEventListener("storage", event => {
+  if (
+    event.key === KEYS.sessionSync &&
+    event.newValue === null &&
+    currentUser
+  ) {
+    forceLogoutLocalTab();
+  }
+
+  if (event.key === KEYS.accounts && currentUser) {
+    const latest = read(KEYS.accounts).find(account =>
+      account.id === currentUser.id &&
+      account.status === "active"
+    );
+
+    if (!latest) {
+      forceLogoutLocalTab();
+    } else {
+      currentUser = {
+        id: latest.id,
+        username: latest.username,
+        fullName: latest.fullName,
+        role: latest.role
+      };
+
+      $("userInfo").textContent =
+        `${currentUser.fullName} (${currentUser.role})`;
+
+      const accountLink = document.querySelector(
+        '#mainNav a[data-page="accounts"]'
+      );
+
+      if (accountLink) {
+        accountLink.classList.toggle(
+          "hidden",
+          currentUser.role !== "Admin"
+        );
+      }
+
+      if (
+        currentUser.role !== "Admin" &&
+        !$("accountsPage").classList.contains("hidden")
+      ) {
+        showPage("home");
+      }
+    }
+  }
+});
+
+window.addEventListener("pageshow", () => {
+  if (!currentUser) return;
+
+  const activeSession =
+    sessionStorage.getItem(KEYS.session);
+
+  const sync =
+    localStorage.getItem(KEYS.sessionSync);
+
+  if (!activeSession || !sync) {
+    forceLogoutLocalTab();
+  }
+});
+
+// ========================
+// KHÔI PHỤC PHIÊN ĐĂNG NHẬP
+// ========================
+
+try {
+  const savedSession = JSON.parse(
+    sessionStorage.getItem(KEYS.session)
+  );
+
+  if (
+    savedSession &&
+    localStorage.getItem(KEYS.sessionSync)
+  ) {
+    const validAccount = read(KEYS.accounts).find(account =>
+      account.id === savedSession.id &&
+      account.status === "active"
+    );
+
+    if (validAccount) {
+      currentUser = {
+        id: validAccount.id,
+        username: validAccount.username,
+        fullName: validAccount.fullName,
+        role: validAccount.role
+      };
+
+      enterApp();
+    } else {
+      forceLogoutLocalTab();
+    }
+  }
+} catch {
+  forceLogoutLocalTab();
+}
+</script>
+</body>
+</html>
