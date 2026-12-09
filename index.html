@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý khách sạn</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">HOTEL</div>
+
+    <nav>
+        <a href="#" class="active" onclick="showPage('booking', event)">Đặt phòng</a>
+        <a href="#" onclick="showPage('listPage', event)">Danh sách đặt phòng</a>
+        <a href="#" onclick="showPage('checkoutPage', event)">Nhận / Trả phòng</a>
+    </nav>
+</header>
+
+<main>
+
+    <!-- PHẦN 1: ĐẶT PHÒNG -->
+    <section id="booking" class="page active-page">
+
+        <h1>Đặt phòng</h1>
+
+        <div class="booking-layout">
+
+            <div class="form-box">
+                <h2>Thông tin đặt phòng</h2>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Khách hàng</label>
+                        <input type="text" id="customer"
+                               placeholder="Nhập tên khách hàng">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Số lượng khách</label>
+                        <input type="number" id="guestCount"
+                               min="1" value="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phòng</label>
+                        <select id="room">
+                            <option value="">-- Chọn phòng --</option>
+                            <option value="P001">P001 - Phòng đơn</option>
+                            <option value="P002">P002 - Phòng đôi</option>
+                            <option value="P003">P003 - Phòng VIP</option>
+                            <option value="P004">P004 - Phòng gia đình</option>
+                            <option value="P005">P005 - Phòng view biển</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ngày nhận phòng</label>
+                        <input type="date" id="checkin">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ngày trả phòng</label>
+                        <input type="date" id="checkout">
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <h2>Tóm tắt đặt phòng</h2>
+
+                <div class="summary-item">
+                    <span>Khách hàng</span>
+                    <strong id="sumCustomer">---</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Số khách</span>
+                    <strong id="sumGuests">1</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Phòng</span>
+                    <strong id="sumRoom">---</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Thời gian</span>
+                    <strong id="sumDays">0 đêm</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Tạm tính</span>
+                    <strong id="sumPrice">0 VNĐ</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="button-group">
+            <button class="btn-cancel" onclick="resetBooking()">
+                Hủy
+            </button>
+
+            <button class="btn-primary" onclick="saveBooking()">
+                Lưu đặt phòng
+            </button>
+        </div>
+
+    </section>
+
+
+    <!-- PHẦN 2: DANH SÁCH VÀ QUẢN LÝ ĐẶT PHÒNG -->
+    <section id="listPage" class="page">
+
+        <h1>Danh sách đặt phòng</h1>
+
+        <div class="search-area">
+            <div class="form-group">
+                <label>Tìm theo mã phiếu, tên khách hoặc mã phòng</label>
+                <input type="text" id="searchBookingInput"
+                       placeholder="Nhập thông tin cần tìm">
+            </div>
+
+            <button class="btn-primary" onclick="renderBookingList()">
+                Tìm kiếm
+            </button>
+        </div>
+
+        <div class="form-box">
+            <h2>Danh sách phiếu đặt phòng</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã phiếu</th>
+                            <th>Khách hàng</th>
+                            <th>Phòng</th>
+                            <th>Số khách</th>
+                            <th>Ngày nhận</th>
+                            <th>Ngày trả</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="bookingList">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- PHẦN 3: NHẬN PHÒNG VÀ TRẢ PHÒNG -->
+    <section id="checkoutPage" class="page">
+
+        <h1>Nhận phòng / Trả phòng</h1>
+
+        <div class="search-area">
+            <div class="form-group">
+                <label>Tìm phiếu đặt phòng</label>
+                <input type="text" id="searchRoom"
+                       placeholder="Nhập mã phiếu hoặc mã phòng">
+            </div>
+
+            <button class="btn-primary" onclick="searchBooking()">
+                Tìm kiếm
+            </button>
+        </div>
+
+        <div class="checkout-layout">
+
+            <div class="form-box">
+                <h2>Thông tin lưu trú</h2>
+
+                <div class="summary-item">
+                    <span>Mã phiếu</span>
+                    <strong id="outBookingId">---</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Khách hàng</span>
+                    <strong id="outCustomer">---</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Số khách</span>
+                    <strong id="outGuests">---</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Phòng</span>
+                    <strong id="outRoom">---</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Ngày nhận / trả</span>
+                    <strong id="outDate">---</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Trạng thái</span>
+                    <strong id="outStatus">---</strong>
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <h2>Tóm tắt thanh toán</h2>
+
+                <div class="summary-item">
+                    <span>Tiền phòng</span>
+                    <strong id="outRoomPrice">0 VNĐ</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Dịch vụ</span>
+                    <strong id="outService">0 VNĐ</strong>
+                </div>
+
+                <div class="summary-item total">
+                    <span>Tổng thanh toán</span>
+                    <strong id="outTotal">0 VNĐ</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-group service-input">
+            <label>Chi phí dịch vụ phát sinh (VNĐ)</label>
+            <input type="number" id="serviceFee"
+                   value="0" min="0"
+                   oninput="updateCheckoutTotal()">
+        </div>
+
+        <div class="button-group">
+            <button class="btn-cancel" onclick="clearCheckout()">
+                Làm mới
+            </button>
+
+            <button class="btn-primary" onclick="checkInBooking()">
+                Xác nhận nhận phòng
+            </button>
+
+            <button class="btn-primary" onclick="confirmCheckout()">
+                Xác nhận trả phòng
+            </button>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="script.js"></script>
+
+</body>
+</html>
