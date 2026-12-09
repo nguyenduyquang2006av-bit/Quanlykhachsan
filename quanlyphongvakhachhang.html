@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý khách sạn</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f5f5f5;
+    color: #222;
+}
+
+.wrapper {
+    width: 1100px;
+    max-width: 96%;
+    margin: 30px auto;
+    background: white;
+    min-height: 600px;
+}
+
+header {
+    padding: 18px 25px;
+    font-weight: bold;
+    border-bottom: 1px solid #eee;
+}
+
+nav {
+    display: flex;
+    gap: 22px;
+    padding: 0 25px;
+    border-bottom: 1px solid #eee;
+}
+
+nav a {
+    padding: 13px 0;
+    color: #555;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+nav a.active {
+    color: #111;
+    font-weight: bold;
+    border-bottom: 2px solid #333;
+}
+
+.content {
+    padding: 25px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+h2 {
+    font-size: 19px;
+    font-weight: normal;
+    margin-bottom: 20px;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+input, select {
+    padding: 9px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 13px;
+    min-width: 130px;
+}
+
+button {
+    border: 0;
+    padding: 9px 13px;
+    cursor: pointer;
+    border-radius: 3px;
+    background: #e5e5e5;
+}
+
+button:hover {
+    background: #ccc;
+}
+
+.primary {
+    background: #333;
+    color: white;
+}
+
+.primary:hover {
+    background: #555;
+}
+
+.danger {
+    background: #f3dddd;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    background: #eee;
+    font-weight: 600;
+}
+
+tr:hover {
+    background: #fafafa;
+}
+
+.actions {
+    display: flex;
+    gap: 5px;
+}
+
+.empty {
+    text-align: center;
+    color: #777;
+    padding: 18px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 5;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.form-box {
+    background: white;
+    width: 480px;
+    max-width: 100%;
+    max-height: 90vh;
+    overflow: auto;
+    padding: 23px;
+    border-radius: 4px;
+}
+
+.form-box h3 {
+    font-size: 17px;
+    margin-bottom: 17px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.form-grid label {
+    font-size: 12px;
+    color: #555;
+    display: block;
+}
+
+.form-grid input,
+.form-grid select {
+    width: 100%;
+    margin-top: 5px;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.hint {
+    font-size: 12px;
+    color: #666;
+    margin: 8px 0;
+}
+
+@media(max-width:650px) {
+    .content {
+        padding: 16px 10px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .toolbar input,
+    .toolbar select {
+        flex: 1;
+        min-width: 110px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<header>HOTEL – QUẢN LÝ KHÁCH SẠN</header>
+
+<nav>
+    <a href="#" class="active" data-page="room">Quản lý phòng</a>
+    <a href="#" data-page="customer">Quản lý khách hàng</a>
+</nav>
+
+<main class="content">
+
+<!-- QUẢN LÝ PHÒNG -->
+<section id="room" class="page active">
+
+<h2>Quản lý phòng</h2>
+
+<div class="toolbar">
+
+<input id="searchRoom"
+       placeholder="Tìm mã hoặc tên phòng...">
+
+<select id="filterRoomType">
+    <option value="">Tất cả loại phòng</option>
+    <option>Phòng đơn</option>
+    <option>Phòng đôi</option>
+    <option>Phòng VIP</option>
+</select>
+
+<select id="filterRoomStatus">
+    <option value="">Tất cả trạng thái</option>
+    <option>Trống</option>
+    <option>Đã đặt</option>
+    <option>Đang sử dụng</option>
+    <option>Bảo trì</option>
+</select>
+
+<input id="priceFrom" type="number"
+       min="0" placeholder="Giá từ">
+
+<input id="priceTo" type="number"
+       min="0" placeholder="Giá đến">
+
+<button id="clearRoomFilters">Bỏ lọc</button>
+
+<button class="primary" id="addRoom">
+    + Thêm phòng
+</button>
+
+</div>
+
+<div class="table-container">
+<table>
+<thead>
+<tr>
+    <th>Mã phòng</th>
+    <th>Tên/Số phòng</th>
+    <th>Loại phòng</th>
+    <th>Giá (đ/đêm)</th>
+    <th>Sức chứa</th>
+    <th>Trạng thái</th>
+    <th>Thao tác</th>
+</tr>
+</thead>
+
+<tbody id="roomList"></tbody>
+</table>
+</div>
+
+</section>
+
+
+<!-- QUẢN LÝ KHÁCH HÀNG -->
+<section id="customer" class="page">
+
+<h2>Quản lý khách hàng</h2>
+
+<div class="toolbar">
+
+<input id="searchCustomer"
+       placeholder="Tìm mã, họ tên hoặc số điện thoại...">
+
+<select id="filterHistory">
+    <option value="">Tất cả khách hàng</option>
+    <option value="yes">Có lịch sử lưu trú</option>
+    <option value="no">Chưa có lịch sử lưu trú</option>
+</select>
+
+<button id="addCustomer" class="primary">
+    + Thêm khách hàng
+</button>
+
+</div>
+
+<div class="table-container">
+<table>
+<thead>
+<tr>
+    <th>Mã khách</th>
+    <th>Họ và tên</th>
+    <th>Số điện thoại</th>
+    <th>Email</th>
+    <th>Địa chỉ</th>
+    <th>Lần lưu trú gần nhất</th>
+    <th>Thao tác</th>
+</tr>
+</thead>
+
+<tbody id="customerList"></tbody>
+</table>
+</div>
+
+</section>
+
+</main>
+</div>
+
+
+<!-- FORM PHÒNG -->
+<div class="modal" id="roomModal">
+
+<div class="form-box">
+
+<h3 id="roomTitle">Thêm phòng</h3>
+
+<div class="form-grid">
+
+<label>
+Mã phòng *
+<input id="roomCode" maxlength="20">
+</label>
+
+<label>
+Tên/Số phòng *
+<input id="roomName" maxlength="60">
+</label>
+
+<label>
+Loại phòng *
+<select id="roomType">
+    <option>Phòng đơn</option>
+    <option>Phòng đôi</option>
+    <option>Phòng VIP</option>
+</select>
+</label>
+
+<label>
+Giá/đêm (VNĐ) *
+<input id="roomPrice" type="number" min="1" step="1">
+</label>
+
+<label>
+Sức chứa *
+<input id="roomCapacity" type="number" min="1" step="1">
+</label>
+
+<label>
+Trạng thái *
+<select id="roomStatus">
+    <option>Trống</option>
+    <option>Đã đặt</option>
+    <option>Đang sử dụng</option>
+    <option>Bảo trì</option>
+</select>
+</label>
+
+</div>
+
+<p class="hint">
+* Là thông tin bắt buộc. Giá phải lớn hơn 0;
+sức chứa là số nguyên dương.
+</p>
+
+<div class="form-buttons">
+    <button id="cancelRoom">Hủy</button>
+    <button class="primary" id="saveRoom">Lưu</button>
+</div>
+
+</div>
+</div>
+
+
+<!-- FORM KHÁCH HÀNG -->
+<div class="modal" id="customerModal">
+
+<div class="form-box">
+
+<h3 id="customerTitle">Thêm khách hàng</h3>
+
+<div class="form-grid">
+
+<label>
+Họ và tên *
+<input id="customerName" maxlength="100">
+</label>
+
+<label>
+Số điện thoại *
+<input id="customerPhone"
+       placeholder="0987654321"
+       maxlength="15">
+</label>
+
+<label>
+Email *
+<input id="customerEmail"
+       type="email"
+       maxlength="120">
+</label>
+
+<label>
+Địa chỉ
+<input id="customerAddress" maxlength="200">
+</label>
+
+</div>
+
+<div class="form-buttons">
+    <button id="cancelCustomer">Hủy</button>
+    <button class="primary" id="saveCustomer">Lưu</button>
+</div>
+
+</div>
+</div>
+
+
+<script>
+
+"use strict";
+
+// ==========================
+// DỮ LIỆU PHÒNG
+// ==========================
+
+let rooms = [
+    {
+        id: "P101",
+        name: "Phòng 101",
+        type: "Phòng đơn",
+        price: 500000,
+        capacity: 2,
+        status: "Trống",
+        hasBooking: false
+    },
+    {
+        id: "P102",
+        name: "Phòng 102",
+        type: "Phòng đôi",
+        price: 800000,
+        capacity: 3,
+        status: "Đã đặt",
+        hasBooking: true
+    },
+    {
+        id: "P103",
+        name: "Phòng 103",
+        type: "Phòng đôi",
+        price: 1000000,
+        capacity: 3,
+        status: "Đang sử dụng",
+        hasBooking: true
+    },
+    {
+        id: "P201",
+        name: "Phòng 201",
+        type: "Phòng VIP",
+        price: 1200000,
+        capacity: 2,
+        status: "Bảo trì",
+        hasBooking: false
+    },
+    {
+        id: "P202",
+        name: "Phòng 202",
+        type: "Phòng đơn",
+        price: 600000,
+        capacity: 1,
+        status: "Trống",
+        hasBooking: false
+    }
+];
+
+
+// ==========================
+// DỮ LIỆU KHÁCH HÀNG
+// ==========================
+
+let customers = [
+    {
+        id: "KH001",
+        name: "Nguyễn Minh Anh",
+        phone: "0901234567",
+        email: "minhanh@email.com",
+        address: "",
+        lastStay: "26/10/2026",
+        history: true
+    },
+    {
+        id: "KH002",
+        name: "Trần Thu Hà",
+        phone: "0912345678",
+        email: "thuha@email.com",
+        address: "",
+        lastStay: "18/10/2026",
+        history: true
+    }
+];
+
+let editingRoom = null;
+let editingCustomer = null;
+
+const $ = id => document.getElementById(id);
+
+
+// ==========================
+// HÀM HIỂN THỊ
+// ==========================
+
+function safeCell(value) {
+    const td = document.createElement("td");
+    td.textContent = String(value ?? "");
+    return td;
+}
+
+function actionButton(label, fn, cls = "") {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.className = cls;
+    b.addEventListener("click", fn);
+    return b;
+}
+
+function showPage(id) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.toggle("active", page.id === id);
+    });
+
+    document.querySelectorAll("nav a").forEach(a => {
+        a.classList.toggle("active", a.dataset.page === id);
+    });
+}
+
+document.querySelectorAll("nav a").forEach(a => {
+    a.addEventListener("click", e => {
+        e.preventDefault();
+        showPage(a.dataset.page);
+    });
+});
+
+
+// ==========================
+// QUẢN LÝ PHÒNG
+// ==========================
+
+function renderRooms() {
+
+    let keyword = $("searchRoom").value.trim().toLowerCase();
+    let type = $("filterRoomType").value;
+    let status = $("filterRoomStatus").value;
+
+    let fromRaw = $("priceFrom").value;
+    let toRaw = $("priceTo").value;
+
+    let from = fromRaw === "" ? null : Number(fromRaw);
+    let to = toRaw === "" ? null : Number(toRaw);
+
+    let body = $("roomList");
+    body.replaceChildren();
+
+    let found = rooms.filter(r =>
+
+        (!keyword ||
+            (r.id + " " + r.name).toLowerCase().includes(keyword)) &&
+
+        (!type || r.type === type) &&
+
+        (!status || r.status === status) &&
+
+        (from === null || r.price >= from) &&
+
+        (to === null || r.price <= to)
+
+    );
+
+    found.forEach(r => {
+
+        let tr = document.createElement("tr");
+
+        [
+            r.id,
+            r.name,
+            r.type,
+            r.price.toLocaleString("vi-VN"),
+            r.capacity,
+            r.status
+        ].forEach(value => {
+            tr.appendChild(safeCell(value));
+        });
+
+        let td = document.createElement("td");
+        let wrap = document.createElement("div");
+
+        wrap.className = "actions";
+
+        wrap.append(
+
+            actionButton("Chi tiết", () => {
+                alert(
+                    `Mã: ${r.id}
+Tên: ${r.name}
+Loại: ${r.type}
+Giá: ${r.price.toLocaleString("vi-VN")}đ
+Sức chứa: ${r.capacity}
+Trạng thái: ${r.status}`
+                );
+            }),
+
+            actionButton("Sửa", () => openRoom(r.id)),
+
+            actionButton("Xóa", () => removeRoom(r.id), "danger")
+
+        );
+
+        td.append(wrap);
+        tr.append(td);
+        body.append(tr);
+
+    });
+
+    if (found.length === 0) {
+
+        let tr = document.createElement("tr");
+        let td = safeCell("Không tìm thấy phòng phù hợp");
+
+        td.colSpan = 7;
+        td.className = "empty";
+
+        tr.append(td);
+        body.append(tr);
+    }
+}
+
+
+// Tìm kiếm và lọc phòng
+
+[
+    "searchRoom",
+    "filterRoomType",
+    "filterRoomStatus",
+    "priceFrom",
+    "priceTo"
+].forEach(id => {
+    $(id).addEventListener("input", renderRooms);
+});
+
+$("clearRoomFilters").onclick = () => {
+
+    [
+        "searchRoom",
+        "filterRoomType",
+        "filterRoomStatus",
+        "priceFrom",
+        "priceTo"
+    ].forEach(id => {
+        $(id).value = "";
+    });
+
+    renderRooms();
+};
+
+
+// Mở form phòng
+
+function openRoom(id = null) {
+
+    editingRoom = id;
+
+    const r = rooms.find(x => x.id === id);
+
+    $("roomTitle").textContent = r ? "Sửa phòng" : "Thêm phòng";
+
+    $("roomCode").value = r?.id || "";
+    $("roomCode").disabled = !!r;
+
+    $("roomName").value = r?.name || "";
+    $("roomType").value = r?.type || "Phòng đơn";
+
+    $("roomPrice").value = r?.price ?? "";
+    $("roomCapacity").value = r?.capacity ?? "";
+
+    $("roomStatus").value = r?.status || "Trống";
+
+    $("roomModal").classList.add("show");
+}
+
+$("addRoom").onclick = () => openRoom();
+
+$("cancelRoom").onclick = () => {
+    $("roomModal").classList.remove("show");
+};
+
+
+// Lưu phòng
+
+$("saveRoom").onclick = () => {
+
+    let id = $("roomCode").value.trim();
+    let name = $("roomName").value.trim();
+
+    let priceText = $("roomPrice").value;
+    let capText = $("roomCapacity").value;
+
+    let price = Number(priceText);
+    let capacity = Number(capText);
+
+    if (!id) {
+        return alert("Vui lòng nhập Mã phòng!");
+    }
+
+    if (!name) {
+        return alert("Vui lòng nhập Tên/Số phòng!");
+    }
+
+    if (priceText.trim() === "") {
+        return alert("Vui lòng nhập Giá!");
+    }
+
+    if (!Number.isFinite(price)) {
+        return alert("Giá phải là số!");
+    }
+
+    if (price <= 0) {
+        return alert("Giá phải lớn hơn 0!");
+    }
+
+    if (capText.trim() === "") {
+        return alert("Vui lòng nhập Sức chứa!");
+    }
+
+    if (!Number.isInteger(capacity) || capacity <= 0) {
+        return alert("Sức chứa phải là số nguyên dương!");
+    }
+
+    let duplicateCode = rooms.some(r =>
+        r.id.toLowerCase() === id.toLowerCase() &&
+        r.id !== editingRoom
+    );
+
+    if (duplicateCode) {
+        return alert("Mã phòng đã tồn tại!");
+    }
+
+    let duplicateName = rooms.some(r =>
+        r.name.toLowerCase() === name.toLowerCase() &&
+        r.id !== editingRoom
+    );
+
+    if (duplicateName) {
+        return alert("Tên/Số phòng đã tồn tại!");
+    }
+
+    let status = $("roomStatus").value;
+
+    let old = rooms.find(r => r.id === editingRoom);
+
+    if (
+        old &&
+        old.status === "Đang sử dụng" &&
+        status === "Trống"
+    ) {
+        return alert(
+            "Phải hoàn tất thủ tục trả phòng trước khi chuyển phòng về trạng thái Trống!"
+        );
+    }
+
+    if (editingRoom) {
+
+        Object.assign(old, {
+            name,
+            type: $("roomType").value,
+            price,
+            capacity,
+            status
+        });
+
+        alert("Cập nhật phòng thành công!");
+
+    } else {
+
+        rooms.push({
+            id,
+            name,
+            type: $("roomType").value,
+            price,
+            capacity,
+            status,
+            hasBooking: false
+        });
+
+        alert("Thêm phòng thành công!");
+    }
+
+    $("roomModal").classList.remove("show");
+
+    renderRooms();
+};
+
+
+// Xóa phòng
+
+function removeRoom(id) {
+
+    const r = rooms.find(x => x.id === id);
+
+    if (!r) {
+        return alert("Vui lòng chọn phòng trước khi xóa!");
+    }
+
+    if (
+        r.hasBooking ||
+        r.status === "Đã đặt" ||
+        r.status === "Đang sử dụng"
+    ) {
+        return alert(
+            "Không thể xóa phòng đang có phiếu đặt hoặc đang có khách!"
+        );
+    }
+
+    if (confirm("Bạn có chắc chắn muốn xóa phòng " + id + " không?")) {
+
+        rooms = rooms.filter(x => x.id !== id);
+
+        renderRooms();
+    }
+}
+
+
+// ==========================
+// QUẢN LÝ KHÁCH HÀNG
+// ==========================
+
+function renderCustomers() {
+
+    let keyword = $("searchCustomer").value.trim().toLowerCase();
+    let history = $("filterHistory").value;
+
+    let body = $("customerList");
+
+    body.replaceChildren();
+
+    let found = customers.filter(c =>
+
+        (
+            !keyword ||
+            (c.id + " " + c.name + " " + c.phone)
+                .toLowerCase()
+                .includes(keyword)
+        ) &&
+
+        (
+            !history ||
+            (history === "yes" ? c.history : !c.history)
+        )
+
+    );
+
+    found.forEach(c => {
+
+        let tr = document.createElement("tr");
+
+        [
+            c.id,
+            c.name,
+            c.phone,
+            c.email,
+            c.address,
+            c.lastStay || "Chưa có"
+        ].forEach(value => {
+            tr.append(safeCell(value));
+        });
+
+        let td = document.createElement("td");
+        let wrap = document.createElement("div");
+
+        wrap.className = "actions";
+
+        wrap.append(
+
+            actionButton("Lịch sử", () => {
+
+                alert(
+                    c.history
+                    ? `Lịch sử lưu trú của ${c.name}:
+Có dữ liệu đặt phòng.`
+                    : `${c.name} chưa có dữ liệu đặt phòng.`
+                );
+
+            }),
+
+            actionButton("Sửa", () => openCustomer(c.id)),
+
+            actionButton("Xóa", () => removeCustomer(c.id), "danger")
+
+        );
+
+        td.append(wrap);
+        tr.append(td);
+
+        body.append(tr);
+
+    });
+
+    if (found.length === 0) {
+
+        let tr = document.createElement("tr");
+
+        let td = safeCell("Không tìm thấy khách hàng phù hợp");
+
+        td.colSpan = 7;
+        td.className = "empty";
+
+        tr.append(td);
+        body.append(tr);
+    }
+}
+
+
+// Tìm kiếm khách hàng
+
+$("searchCustomer").addEventListener("input", renderCustomers);
+
+$("filterHistory").addEventListener("change", renderCustomers);
+
+
+// Mở form khách hàng
+
+function openCustomer(id = null) {
+
+    editingCustomer = id;
+
+    const c = customers.find(x => x.id === id);
+
+    $("customerTitle").textContent =
+        c ? "Sửa khách hàng" : "Thêm khách hàng";
+
+    $("customerName").value = c?.name || "";
+    $("customerPhone").value = c?.phone || "";
+    $("customerEmail").value = c?.email || "";
+    $("customerAddress").value = c?.address || "";
+
+    $("customerModal").classList.add("show");
+}
+
+$("addCustomer").onclick = () => openCustomer();
+
+$("cancelCustomer").onclick = () => {
+    $("customerModal").classList.remove("show");
+};
+
+
+// Lưu khách hàng
+
+$("saveCustomer").onclick = () => {
+
+    let name = $("customerName").value.trim();
+    let phone = $("customerPhone").value.trim();
+    let email = $("customerEmail").value.trim();
+    let address = $("customerAddress").value.trim();
+
+    if (!name) {
+        return alert("Vui lòng nhập họ tên!");
+    }
+
+    if (!phone) {
+        return alert("Vui lòng nhập số điện thoại!");
+    }
+
+    if (!email) {
+        return alert("Vui lòng nhập email!");
+    }
+
+    if (!/^[0-9]{9,11}$/.test(phone.replace(/\s/g, ""))) {
+        return alert("Số điện thoại không đúng định dạng!");
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return alert("Email không đúng định dạng!");
+    }
+
+    if (
+        customers.some(c =>
+            c.phone.replace(/\s/g, "") === phone.replace(/\s/g, "") &&
+            c.id !== editingCustomer
+        )
+    ) {
+        return alert("Số điện thoại đã tồn tại!");
+    }
+
+    if (editingCustomer) {
+
+        const c = customers.find(x => x.id === editingCustomer);
+
+        Object.assign(c, {
+            name,
+            phone,
+            email,
+            address
+        });
+
+        alert("Cập nhật khách hàng thành công!");
+
+    } else {
+
+        const next = Math.max(
+            0,
+            ...customers.map(c =>
+                Number(c.id.replace(/\D/g, "")) || 0
+            )
+        ) + 1;
+
+        customers.push({
+            id: "KH" + String(next).padStart(3, "0"),
+            name,
+            phone,
+            email,
+            address,
+            lastStay: "",
+            history: false
+        });
+
+        alert("Thêm khách hàng thành công!");
+    }
+
+    $("customerModal").classList.remove("show");
+
+    renderCustomers();
+};
+
+
+// Xóa khách hàng
+
+function removeCustomer(id) {
+
+    if (confirm("Bạn có chắc chắn muốn xóa khách hàng " + id + " không?")) {
+
+        customers = customers.filter(c => c.id !== id);
+
+        renderCustomers();
+    }
+}
+
+
+// ==========================
+// KHỞI TẠO
+// ==========================
+
+renderRooms();
+renderCustomers();
+
+</script>
+
+</body>
+</html>
